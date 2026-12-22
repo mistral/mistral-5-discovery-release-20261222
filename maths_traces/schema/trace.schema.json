@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mistral.ai/schemas/math-olympiad-traces/trace.v1.schema.json",
+  "title": "Mistral 5 mathematical reasoning trace record",
+  "description": "One JSONL record for a single mathematical problem attempt (no-tools for IMO 2026 and Putnam 2026; offline-tools for Erdős Problems). Solver-side messages are stored in model_output; unofficial grading and review metadata are stored separately in evaluation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "competition",
+    "competition_name",
+    "year",
+    "problem_id",
+    "problem_slug",
+    "attempt",
+    "model",
+    "model_id",
+    "mode",
+    "generation_config",
+    "system_prompt",
+    "problem_statement",
+    "model_output",
+    "usage",
+    "evaluation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Version of this record format."
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^((imo|putnam)-2026-[a-z0-9]+|erdos-[0-9]+)__mistral-5-(flash|nano)__(no-tools|offline-tools)__a[0-9]{2}$",
+      "description": "Deterministic identifier composed from the problem slug, model ID, mode, and attempt."
+    },
+    "competition": {
+      "type": "string",
+      "enum": ["imo_2026", "putnam_2026", "erdos"],
+      "description": "Machine-readable problem-set identifier."
+    },
+    "competition_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full human-readable competition or problem-set name."
+    },
+    "year": {
+      "type": "integer",
+      "const": 2026,
+      "description": "Competition or rollout year."
+    },
+    "problem_id": {
+      "type": "string",
+      "pattern": "^(P[1-6]|[ABCD][1-3]|[0-9]+)$",
+      "description": "Public problem label: P1-P6 for IMO, A1-D3 for Putnam, or numeric Erdős problem ID."
+    },
+    "problem_slug": {
+      "type": "string",
+      "pattern": "^(imo-2026-p[1-6]|putnam-2026-[abcd][1-3]|erdos-[0-9]+)$",
+      "description": "Lowercase problem slug used in record_id and file organization."
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "One-based attempt number. Every record in this release is attempt 1 (a01)."
+    },
+    "model": {
+      "type": "string",
+      "enum": ["Mistral 5 Flash", "Mistral 5 Nano"],
+      "description": "Public model display name."
+    },
+    "model_id": {
+      "type": "string",
+      "enum": ["mistral-5-flash", "mistral-5-nano"],
+      "description": "Normalized public model identifier used in filenames and record_id."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["no_tools", "offline_tools"],
+      "description": "Rollout mode: no_tools for IMO 2026 and Putnam 2026; offline_tools (offline Python sandbox and pre-2026 frozen literature index) for Erdős Problems."
+    },
+    "generation_config": {
+      "type": "object",
+      "description": "Sampling, budget, and isolation settings used for the attempt.",
+      "additionalProperties": false,
+      "required": [
+        "temperature",
+        "top_p",
+        "reasoning_effort",
+        "context_window_tokens",
+        "token_budget",
+        "tools_enabled",
+        "internet_enabled"
+      ],
+      "properties": {
+        "temperature": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Sampling temperature, or null when left at server default."
+        },
+        "top_p": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Nucleus-sampling threshold, or null when left at server default."
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "const": "max",
+          "description": "Requested reasoning effort."
+        },
+        "context_window_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Configured context budget or compaction threshold used by the runner."
+        },
+        "token_budget": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Token budget for the complete attempt (net budget on IMO/Putnam; output budget on Erdős)."
+        },
+        "tools_enabled": {
+          "type": "boolean",
+          "description": "Whether offline solver tools were available (false for no_tools; true for offline_tools)."
+        },
+        "internet_enabled": {
+          "type": "boolean",
+          "const": false,
+          "description": "Whether live internet or web search was available; always false across this release."
+        },
+        "available_tools": {
+          "type": "array",
+          "description": "Optional list of offline tool names exposed to the solver (present on offline_tools records).",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "search_index_cutoff_utc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "description": "Optional strict UTC upper cutoff timestamp for the frozen offline literature index (present on offline_tools records)."
+        }
+      }
+    },
+    "system_prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "System prompt supplied to the solver (verbatim on no_tools; internal service identifier redacted on offline_tools)."
+    },
+    "problem_statement": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Verbatim mathematical problem statement supplied to the solver."
+    },
+    "model_output": {
+      "type": "object",
+      "description": "Solver-side trajectory and verbatim final submitted answer. Submission-detector and evaluator transcripts are not embedded here.",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "num_segments",
+        "compactions",
+        "num_solver_turns",
+        "num_submission_checks",
+        "final_thinking",
+        "final_response",
+        "segments"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["proof_proposed"],
+          "description": "Submission-detector outcome. proof_proposed is not a mathematical correctness verdict."
+        },
+        "num_segments": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of context segments in the solver conversation."
+        },
+        "compactions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of context resets/compactions; equals num_segments minus one in this release."
+        },
+        "num_solver_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of kept assistant solver calls in segments, excluding submission-detector and compaction-handoff calls."
+        },
+        "num_submission_checks": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of submission-detector calls, excluding solver calls."
+        },
+        "tool_call_counts": {
+          "type": "object",
+          "description": "Optional per-tool invocation counts matching tool_calls across segments (present on offline_tools records).",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "final_thinking": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Thinking text from the final solver turn only; the full history is in segments."
+        },
+        "final_response": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Verbatim visible text from the final solver turn, containing the submitted proof or answer."
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Solver-side message history divided into context segments.",
+          "items": { "$ref": "#/$defs/segment" }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "description": "Aggregate token usage for the model's calls (solver + submission detector on IMO/Putnam; solver + compaction handoffs on Erdős). Net tokens equal uncached input plus output.",
+      "additionalProperties": false,
+      "required": [
+        "input_tokens",
+        "cached_input_tokens",
+        "uncached_input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "net_tokens",
+        "net_tokens_is_upper_bound",
+        "missing_cache_telemetry_calls",
+        "solver_output_tokens",
+        "solver_reasoning_tokens"
+      ],
+      "properties": {
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total prompt tokens across included streams, including repeated prefixes."
+        },
+        "cached_input_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Prompt tokens reported as cached across included streams."
+        },
+        "uncached_input_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Input tokens minus cached input tokens."
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total completion tokens across included streams."
+        },
+        "reasoning_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Reported reasoning completion tokens across included streams."
+        },
+        "net_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Uncached input tokens plus output tokens."
+        },
+        "net_tokens_is_upper_bound": {
+          "type": "boolean",
+          "description": "True when missing cache telemetry makes net_tokens an accounting upper bound."
+        },
+        "missing_cache_telemetry_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of calls for which cached-prompt telemetry was unavailable."
+        },
+        "solver_output_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Solver-only completion tokens across kept turns in segments."
+        },
+        "solver_reasoning_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Solver-only reported reasoning tokens across kept turns in segments."
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "description": "Unofficial automated evaluation metadata, deliberately separate from model_output.",
+      "additionalProperties": false,
+      "required": [
+        "is_official",
+        "judge_model",
+        "score",
+        "max_score",
+        "proof_review_status",
+        "provenance_check_status",
+        "external_retrieval_detected",
+        "notes"
+      ],
+      "properties": {
+        "is_official": {
+          "type": "boolean",
+          "const": false,
+          "description": "Always false: these are not official competition marks or formal Lean proofs."
+        },
+        "judge_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the reported automated evaluator."
+        },
+        "score": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Unofficial blind score awarded to the final answer, or null for unscored proof benchmarks (Erdős)."
+        },
+        "max_score": {
+          "type": ["integer", "null"],
+          "enum": [7, 10, null],
+          "description": "Maximum unofficial score: 7 for IMO, 10 for Putnam, or null for Erdős."
+        },
+        "proof_review_status": {
+          "type": "string",
+          "enum": ["accepted", "rejected"],
+          "description": "Mathematical proof-review label; distinct from the numeric score."
+        },
+        "provenance_check_status": {
+          "type": "string",
+          "enum": ["clear", "possible_recall_flagged", "not_recorded"],
+          "description": "Automated provenance outcome, or not_recorded when no separate provenance-check harness transcript was archived. A flag is not proof of retrieval or training exposure."
+        },
+        "external_retrieval_detected": {
+          "type": "boolean",
+          "const": false,
+          "description": "Whether the review reported live external retrieval; false throughout this release."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Concise context for evaluation outcomes, caveats, or problem verdicts."
+        }
+      }
+    },
+    "sanitization": {
+      "type": "object",
+      "description": "Optional disclosure metadata present when internal identifiers or raw third-party retrieved excerpts were redacted for public release.",
+      "additionalProperties": false,
+      "required": [
+        "final_response_modified",
+        "redacted_internal_identifiers",
+        "redacted_search_tool_responses",
+        "redacted_search_response_count",
+        "notes"
+      ],
+      "properties": {
+        "final_response_modified": {
+          "type": "boolean",
+          "const": false,
+          "description": "Always false: submitted proofs in final_response are never edited."
+        },
+        "redacted_internal_identifiers": {
+          "type": "boolean",
+          "description": "Whether internal search-service or corpus/chunk handle identifiers were replaced with deterministic placeholders."
+        },
+        "redacted_search_tool_responses": {
+          "type": "boolean",
+          "description": "Whether raw third-party retrieved text in search/read tool responses was replaced with structured redaction stubs."
+        },
+        "redacted_search_response_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of tool response messages replaced with redaction stubs."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable description of the sanitization applied to this record."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "turn_usage": {
+      "type": "object",
+      "description": "Token usage reported for one assistant solver call.",
+      "additionalProperties": false,
+      "required": [
+        "prompt_tokens",
+        "cached_prompt_tokens",
+        "completion_tokens",
+        "reasoning_tokens"
+      ],
+      "properties": {
+        "prompt_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Prompt tokens for this solver call."
+        },
+        "cached_prompt_tokens": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Cached prompt tokens, or null when telemetry was unavailable."
+        },
+        "completion_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Completion tokens for this solver call."
+        },
+        "reasoning_tokens": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Reported reasoning tokens, or null when telemetry was unavailable."
+        }
+      }
+    },
+    "tool_call": {
+      "type": "object",
+      "description": "One tool call emitted by an assistant turn in offline_tools mode.",
+      "additionalProperties": false,
+      "required": ["id", "name", "arguments"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Tool call identifier matched by the corresponding tool response message."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Tool name (e.g. python, unified_search, unified_read)."
+        },
+        "arguments": {
+          "type": "string",
+          "description": "JSON-encoded arguments string (verbatim for python/unified_search; anonymized handles for unified_read)."
+        },
+        "redacted": {
+          "type": "boolean",
+          "description": "True when internal handle identifiers inside arguments were anonymized."
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "description": "One solver-side message. Assistant messages carry finish_reason, usage, and optional tool_calls; tool messages carry tool_call_id, tool_name, and optional redacted flag.",
+      "additionalProperties": false,
+      "required": ["role", "text", "thinking"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["system", "user", "assistant", "tool"],
+          "description": "Message role in the solver conversation."
+        },
+        "text": {
+          "type": ["string", "null"],
+          "description": "Visible message text (or redaction stub JSON for sanitized search tool responses), or null when the message has no visible text block."
+        },
+        "thinking": {
+          "type": ["string", "null"],
+          "description": "Thinking text, or null for messages without a thinking block."
+        },
+        "finish_reason": {
+          "type": ["string", "null"],
+          "enum": ["stop", "length", "error", "tool_calls", null],
+          "description": "Assistant generation finish reason; omitted for system, user, and tool messages."
+        },
+        "usage": {
+          "$ref": "#/$defs/turn_usage",
+          "description": "Per-call assistant usage; omitted for system, user, and tool messages."
+        },
+        "tool_calls": {
+          "type": "array",
+          "description": "Tool calls issued by an assistant message in offline_tools mode.",
+          "items": { "$ref": "#/$defs/tool_call" }
+        },
+        "tool_call_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the assistant tool call answered by a tool message."
+        },
+        "tool_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the tool whose output is carried by a tool message."
+        },
+        "redacted": {
+          "type": "boolean",
+          "description": "True when a search/read tool response body was replaced with a structured redaction stub."
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "description": "One context segment in the solver conversation.",
+      "additionalProperties": false,
+      "required": ["segment_index", "messages"],
+      "properties": {
+        "segment_index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "One-based context segment index."
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 3,
+          "description": "Ordered system, user, assistant, and (in offline_tools) tool messages in this segment.",
+          "items": { "$ref": "#/$defs/message" }
+        }
+      }
+    }
+  }
+}

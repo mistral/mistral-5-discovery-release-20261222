@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.browsers/
+.npm/
+.playwright/
+test-results/
+.research/
+*.log
+.DS_Store

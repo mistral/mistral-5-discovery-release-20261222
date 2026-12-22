@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "description": "Inventory and checksums for the Mistral 5 IMO 2026, Putnam 2026 (no-tools), and Erdős Problems (offline-tools) reasoning-trace release.",
+  "documentation": {
+    "overview": "README.md",
+    "record_schema": "schema/trace.schema.json",
+    "validator": "scripts/validate.py"
+  },
+  "evaluation_notice": "All scores and review statuses are unofficial automated evaluations, not official competition marks or Lean formalizations.",
+  "token_accounting": "net_tokens = input_tokens - cached_input_tokens + output_tokens, summed across Mistral 5 solver calls and runner helper calls (submission-detector calls on IMO/Putnam; compaction-handoff calls on Erdős).",
+  "schema_path": "schema/trace.schema.json",
+  "total_files": 5,
+  "total_records": 40,
+  "files": [
+    {
+      "path": "data/erdos/mistral_5_nano_offline_tools.jsonl",
+      "competition": "erdos",
+      "competition_name": "Erdős Problems",
+      "year": 2026,
+      "model": "Mistral 5 Nano",
+      "model_id": "mistral-5-nano",
+      "mode": "offline_tools",
+      "records": 4,
+      "problems": [
+        "205",
+        "457",
+        "871",
+        "1202"
+      ],
+      "bytes": 8040773,
+      "sha256": "6d789ed612cd3b15f0b7fab788dbcdb8319ecc99848f9df346e29b77fde3d1a3",
+      "usage_summary": {
+        "net_tokens": 14093877,
+        "net_tokens_lower_bound": 13908625,
+        "net_tokens_is_upper_bound": true,
+        "output_tokens": 2057025
+      },
+      "evaluation_summary": {
+        "is_official": false,
+        "judge_model": "Astra",
+        "score": null,
+        "max_score": null,
+        "proof_reviews_accepted": 4,
+        "provenance_checks_clear": 0,
+        "cleared_both_checks": 0,
+        "per_problem_outcomes": {
+          "205": "accepted",
+          "457": "accepted",
+          "871": "accepted",
+          "1202": "accepted"
+        }
+      }
+    },
+    {
+      "path": "data/imo_2026/mistral_5_flash_no_tools.jsonl",
+      "competition": "imo_2026",
+      "competition_name": "67th International Mathematical Olympiad (IMO 2026)",
+      "year": 2026,
+      "model": "Mistral 5 Flash",
+      "model_id": "mistral-5-flash",
+      "mode": "no_tools",
+      "records": 6,
+      "problems": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "bytes": 3937524,
+      "sha256": "5200a60799f0fa49dc74a80a8afc24f40a1b0f7dab17e9e3dbeebac6412eee82",
+      "usage_summary": {
+        "net_tokens": 1446217,
+        "net_tokens_lower_bound": 1446217,
+        "net_tokens_is_upper_bound": false,
+        "output_tokens": 917271
+      },
+      "evaluation_summary": {
+        "is_official": false,
+        "judge_model": "Astra 6.3 (xhigh)",
+        "score": 42,
+        "max_score": 42,
+        "proof_reviews_accepted": 6,
+        "provenance_checks_clear": 4,
+        "cleared_both_checks": 4,
+        "per_problem_scores": {
+          "P1": 7,
+          "P2": 7,
+          "P3": 7,
+          "P4": 7,
+          "P5": 7,
+          "P6": 7
+        }
+      }
+    },
+    {
+      "path": "data/imo_2026/mistral_5_nano_no_tools.jsonl",
+      "competition": "imo_2026",
+      "competition_name": "67th International Mathematical Olympiad (IMO 2026)",
+      "year": 2026,
+      "model": "Mistral 5 Nano",
+      "model_id": "mistral-5-nano",
+      "mode": "no_tools",
+      "records": 6,
+      "problems": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "bytes": 9349132,
+      "sha256": "955bf4f206f28e0925eb68085c54560798be774d2ab294421d79409a31ae45af",
+      "usage_summary": {
+        "net_tokens": 7240795,
+        "net_tokens_lower_bound": 6850561,
+        "net_tokens_is_upper_bound": true,
+        "output_tokens": 2228510
+      },
+      "evaluation_summary": {
+        "is_official": false,
+        "judge_model": "Astra 6.3 (xhigh)",
+        "score": 38,
+        "max_score": 42,
+        "proof_reviews_accepted": 5,
+        "provenance_checks_clear": 6,
+        "cleared_both_checks": 5,
+        "per_problem_scores": {
+          "P1": 7,
+          "P2": 3,
+          "P3": 7,
+          "P4": 7,
+          "P5": 7,
+          "P6": 7
+        }
+      }
+    },
+    {
+      "path": "data/putnam_2026/mistral_5_flash_no_tools.jsonl",
+      "competition": "putnam_2026",
+      "competition_name": "87th William Lowell Putnam Mathematical Competition (2026)",
+      "year": 2026,
+      "model": "Mistral 5 Flash",
+      "model_id": "mistral-5-flash",
+      "mode": "no_tools",
+      "records": 12,
+      "problems": [
+        "A1",
+        "A2",
+        "A3",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "C2",
+        "C3",
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "bytes": 1685642,
+      "sha256": "5e421ae4d27865713250ffc5f54a728fab15923174860e514f96d15dee8f03ae",
+      "usage_summary": {
+        "net_tokens": 282764,
+        "net_tokens_lower_bound": 282764,
+        "net_tokens_is_upper_bound": false,
+        "output_tokens": 267355
+      },
+      "evaluation_summary": {
+        "is_official": false,
+        "judge_model": "Astra 6.3 (xhigh)",
+        "score": 119,
+        "max_score": 120,
+        "proof_reviews_accepted": 11,
+        "provenance_checks_clear": 11,
+        "cleared_both_checks": 10,
+        "per_problem_scores": {
+          "A1": 10,
+          "A2": 10,
+          "A3": 10,
+          "B1": 10,
+          "B2": 10,
+          "B3": 10,
+          "C1": 10,
+          "C2": 10,
+          "C3": 10,
+          "D1": 10,
+          "D2": 10,
+          "D3": 9
+        }
+      }
+    },
+    {
+      "path": "data/putnam_2026/mistral_5_nano_no_tools.jsonl",
+      "competition": "putnam_2026",
+      "competition_name": "87th William Lowell Putnam Mathematical Competition (2026)",
+      "year": 2026,
+      "model": "Mistral 5 Nano",
+      "model_id": "mistral-5-nano",
+      "mode": "no_tools",
+      "records": 12,
+      "problems": [
+        "A1",
+        "A2",
+        "A3",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "C2",
+        "C3",
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "bytes": 1616694,
+      "sha256": "e4ca4300badc033931a54b58c80787a9b51248b1a805a83540f9dfdc0d4bac29",
+      "usage_summary": {
+        "net_tokens": 256135,
+        "net_tokens_lower_bound": 256135,
+        "net_tokens_is_upper_bound": false,
+        "output_tokens": 241945
+      },
+      "evaluation_summary": {
+        "is_official": false,
+        "judge_model": "Astra 6.3 (xhigh)",
+        "score": 119,
+        "max_score": 120,
+        "proof_reviews_accepted": 12,
+        "provenance_checks_clear": 12,
+        "cleared_both_checks": 12,
+        "per_problem_scores": {
+          "A1": 10,
+          "A2": 10,
+          "A3": 10,
+          "B1": 10,
+          "B2": 10,
+          "B3": 10,
+          "C1": 10,
+          "C2": 9,
+          "C3": 10,
+          "D1": 10,
+          "D2": 10,
+          "D3": 10
+        }
+      }
+    }
+  ]
+}
